@@ -1,8 +1,9 @@
 import SwiftDiagnostics
 import SwiftSyntax
 import SwiftSyntaxMacros
+
 #if !canImport(SwiftSyntax600)
-import SwiftSyntaxMacroExpansion
+  import SwiftSyntaxMacroExpansion
 #endif
 
 func deprecationDiagnostics(
@@ -42,7 +43,8 @@ private func diagnoseDotEscaping<D: DeclGroupSyntax>(_ decl: D) -> [Diagnostic] 
       label: .identifier("escaping"),
       colon: .colonToken(trailingTrivia: .space),
       expression: BooleanLiteralExprSyntax(booleanLiteral: true),
-      trailingComma: newIndex != newConfiguration.endIndex ? .commaToken(trailingTrivia: .space) : nil
+      trailingComma: newIndex != newConfiguration.endIndex
+        ? .commaToken(trailingTrivia: .space) : nil
     )
     newConfiguration.insert(newEscaping, at: newIndex)
 

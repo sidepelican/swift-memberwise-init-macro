@@ -76,7 +76,7 @@ private indirect enum ExprInferrableType: Equatable, CustomStringConvertible {
 
   var unwrapSingleElementTuple: ExprInferrableType? {
     guard
-      case let .tuple(elementTypes) = self,
+      case .tuple(let elementTypes) = self,
       elementTypes.count == 1
     else { return nil }
     return elementTypes.first
@@ -283,87 +283,93 @@ extension ExprSyntax {
         .simpleTypeSpecifier,
         .throwsClause,
         .typeSpecifierList:
-      return nil
-#endif
+        return nil
+    #endif
 
-#if canImport(SwiftSyntax602)
-    case .unsafeExpr:
-      guard
-        let unsafeExpr = self.as(UnsafeExprSyntax.self)
-      else { return nil }
-      return unsafeExpr.expression.inferredType
+    #if canImport(SwiftSyntax602)
+      case .unsafeExpr:
+        guard
+          let unsafeExpr = self.as(UnsafeExprSyntax.self)
+        else { return nil }
+        return unsafeExpr.expression.inferredType
 
-    case .abiAttributeArguments, .accessorBlockFile, .attributeClauseFile, .availabilityMacroDefinitionFile, .codeBlockFile, .memberBlockItemListFile, .inlineArrayType, .keyPathMethodComponent, .nonisolatedSpecifierArgument, .nonisolatedTypeSpecifier, .usingDecl:
-      return nil
-#else
-    case .conventionAttributeArguments, .conventionWitnessMethodAttributeArguments, .exposeAttributeArguments, .opaqueReturnTypeOfAttributeArguments, .unavailableFromAsyncAttributeArguments, .underscorePrivateAttributeArguments:
-      return nil
-#endif
+      case .abiAttributeArguments, .accessorBlockFile, .attributeClauseFile,
+        .availabilityMacroDefinitionFile, .codeBlockFile, .memberBlockItemListFile,
+        .inlineArrayType, .keyPathMethodComponent, .nonisolatedSpecifierArgument,
+        .nonisolatedTypeSpecifier, .usingDecl:
+        return nil
+    #else
+      case .conventionAttributeArguments, .conventionWitnessMethodAttributeArguments,
+        .exposeAttributeArguments, .opaqueReturnTypeOfAttributeArguments,
+        .unavailableFromAsyncAttributeArguments, .underscorePrivateAttributeArguments:
+        return nil
+    #endif
 
     case .token, .accessorBlock, .accessorDeclList, .accessorDecl, .accessorEffectSpecifiers,
-        .accessorParameters, .actorDecl, .arrayElementList, .arrayElement, .arrayType, .arrowExpr,
-        .assignmentExpr, .associatedTypeDecl, .attributeList, .attribute, .attributedType,
-        .availabilityArgumentList, .availabilityArgument, .availabilityCondition,
-        .availabilityLabeledArgument, .awaitExpr, .backDeployedAttributeArguments,
-        .binaryOperatorExpr, .borrowExpr, .breakStmt,
-        .catchClauseList, .catchClause, .catchItemList, .catchItem, .classDecl, .classRestrictionType,
-        .closureCaptureClause, .closureCaptureList, .closureCaptureSpecifier, .closureCapture,
-        .closureExpr, .closureParameterClause, .closureParameterList, .closureParameter,
-        .closureShorthandParameterList, .closureShorthandParameter, .closureSignature,
-        .codeBlockItemList, .codeBlockItem, .codeBlock, .compositionTypeElementList,
-        .compositionTypeElement, .compositionType, .conditionElementList, .conditionElement,
-        .conformanceRequirement, .consumeExpr, .continueStmt, .copyExpr, .declModifierDetail,
-        .declModifierList, .declModifier, .declNameArgumentList, .declNameArgument, .declNameArguments,
-        .declReferenceExpr, .deferStmt, .deinitializerDecl, .deinitializerEffectSpecifiers,
-        .derivativeAttributeArguments, .designatedTypeList, .designatedType, .dictionaryElementList,
-        .dictionaryElement, .dictionaryType, .differentiabilityArgumentList,
-        .differentiabilityArgument, .differentiabilityArguments,
-        .differentiabilityWithRespectToArgument, .differentiableAttributeArguments,
-        .discardAssignmentExpr, .discardStmt, .doStmt, .documentationAttributeArgumentList,
-        .documentationAttributeArgument, .dynamicReplacementAttributeArguments,
-        .editorPlaceholderDecl, .editorPlaceholderExpr, .effectsAttributeArgumentList, .enumCaseDecl,
-        .enumCaseElementList, .enumCaseElement, .enumCaseParameterClause, .enumCaseParameterList,
-        .enumCaseParameter, .enumDecl, .exprList, .expressionPattern,
-        .expressionSegment, .expressionStmt, .extensionDecl, .fallThroughStmt, .forStmt,
-        .forceUnwrapExpr, .functionDecl, .functionEffectSpecifiers, .functionParameterClause,
-        .functionParameterList, .functionParameter, .functionSignature, .functionType,
-        .genericArgumentClause, .genericArgumentList, .genericArgument, .genericParameterClause,
-        .genericParameterList, .genericParameter, .genericRequirementList, .genericRequirement,
-        .genericSpecializationExpr, .genericWhereClause, .guardStmt, .identifierPattern,
-        .identifierType, .ifConfigClauseList, .ifConfigClause, .ifConfigDecl, .ifExpr,
-        .implementsAttributeArguments, .implicitlyUnwrappedOptionalType, .importDecl,
-        .importPathComponentList, .importPathComponent, .inOutExpr, .inheritanceClause,
-        .inheritedTypeList, .inheritedType, .initializerClause, .initializerDecl, .isExpr,
-        .isTypePattern, .keyPathComponentList, .keyPathComponent, .keyPathExpr,
-        .keyPathOptionalComponent, .keyPathPropertyComponent, .keyPathSubscriptComponent,
-        .labeledExprList, .labeledExpr, .labeledSpecializeArgument, .labeledStmt, .layoutRequirement,
-        .macroDecl, .macroExpansionDecl, .macroExpansionExpr, .matchingPatternCondition,
-        .memberAccessExpr, .memberBlockItemList, .memberBlockItem, .memberBlock, .memberType,
-        .metatypeType, .missingDecl, .missingExpr, .missingPattern, .missingStmt, .missing,
-        .missingType, .multipleTrailingClosureElementList, .multipleTrailingClosureElement,
-        .namedOpaqueReturnType, .nilLiteralExpr, .objCSelectorPieceList, .objCSelectorPiece,
-        .operatorDecl, .operatorPrecedenceAndTypes,
-        .optionalBindingCondition, .optionalChainingExpr, .optionalType,
-        .originallyDefinedInAttributeArguments, .packElementExpr, .packElementType,
-        .packExpansionExpr, .packExpansionType, .patternBindingList, .patternBinding, .patternExpr,
-        .platformVersionItemList, .platformVersionItem, .platformVersion, .postfixIfConfigExpr,
-        .postfixOperatorExpr, .poundSourceLocationArguments, .poundSourceLocation,
-        .precedenceGroupAssignment, .precedenceGroupAssociativity, .precedenceGroupAttributeList,
-        .precedenceGroupDecl, .precedenceGroupNameList, .precedenceGroupName,
-        .precedenceGroupRelation, .primaryAssociatedTypeClause, .primaryAssociatedTypeList,
-        .primaryAssociatedType, .protocolDecl, .regexLiteralExpr, .repeatStmt, .returnClause,
-        .returnStmt, .sameTypeRequirement, .someOrAnyType, .sourceFile,
-        .specializeAttributeArgumentList, .specializeAvailabilityArgument,
-        .specializeTargetFunctionArgument, .stringSegment, .structDecl, .subscriptCallExpr,
-        .subscriptDecl, .superExpr, .suppressedType, .switchCaseItemList, .switchCaseItem,
-        .switchCaseLabel, .switchCaseList, .switchCase, .switchDefaultLabel, .switchExpr,
-        .ternaryExpr, .throwStmt, .tryExpr, .tuplePatternElementList, .tuplePatternElement,
-        .tuplePattern, .tupleTypeElementList, .tupleTypeElement, .tupleType, .typeAliasDecl,
-        .typeAnnotation, .typeEffectSpecifiers, .typeExpr, .typeInitializerClause,
-        .unexpectedNodes, .unresolvedAsExpr, .unresolvedIsExpr, .unresolvedTernaryExpr,
-        .valueBindingPattern, .variableDecl, .versionComponentList, .versionComponent, .versionTuple,
-        .whereClause, .whileStmt, .wildcardPattern, .yieldStmt, .yieldedExpressionList,
-        .yieldedExpression, .yieldedExpressionsClause:
+      .accessorParameters, .actorDecl, .arrayElementList, .arrayElement, .arrayType, .arrowExpr,
+      .assignmentExpr, .associatedTypeDecl, .attributeList, .attribute, .attributedType,
+      .availabilityArgumentList, .availabilityArgument, .availabilityCondition,
+      .availabilityLabeledArgument, .awaitExpr, .backDeployedAttributeArguments,
+      .binaryOperatorExpr, .borrowExpr, .breakStmt,
+      .catchClauseList, .catchClause, .catchItemList, .catchItem, .classDecl, .classRestrictionType,
+      .closureCaptureClause, .closureCaptureList, .closureCaptureSpecifier, .closureCapture,
+      .closureExpr, .closureParameterClause, .closureParameterList, .closureParameter,
+      .closureShorthandParameterList, .closureShorthandParameter, .closureSignature,
+      .codeBlockItemList, .codeBlockItem, .codeBlock, .compositionTypeElementList,
+      .compositionTypeElement, .compositionType, .conditionElementList, .conditionElement,
+      .conformanceRequirement, .consumeExpr, .continueStmt, .copyExpr, .declModifierDetail,
+      .declModifierList, .declModifier, .declNameArgumentList, .declNameArgument,
+      .declNameArguments,
+      .declReferenceExpr, .deferStmt, .deinitializerDecl, .deinitializerEffectSpecifiers,
+      .derivativeAttributeArguments, .designatedTypeList, .designatedType, .dictionaryElementList,
+      .dictionaryElement, .dictionaryType, .differentiabilityArgumentList,
+      .differentiabilityArgument, .differentiabilityArguments,
+      .differentiabilityWithRespectToArgument, .differentiableAttributeArguments,
+      .discardAssignmentExpr, .discardStmt, .doStmt, .documentationAttributeArgumentList,
+      .documentationAttributeArgument, .dynamicReplacementAttributeArguments,
+      .editorPlaceholderDecl, .editorPlaceholderExpr, .effectsAttributeArgumentList, .enumCaseDecl,
+      .enumCaseElementList, .enumCaseElement, .enumCaseParameterClause, .enumCaseParameterList,
+      .enumCaseParameter, .enumDecl, .exprList, .expressionPattern,
+      .expressionSegment, .expressionStmt, .extensionDecl, .fallThroughStmt, .forStmt,
+      .forceUnwrapExpr, .functionDecl, .functionEffectSpecifiers, .functionParameterClause,
+      .functionParameterList, .functionParameter, .functionSignature, .functionType,
+      .genericArgumentClause, .genericArgumentList, .genericArgument, .genericParameterClause,
+      .genericParameterList, .genericParameter, .genericRequirementList, .genericRequirement,
+      .genericSpecializationExpr, .genericWhereClause, .guardStmt, .identifierPattern,
+      .identifierType, .ifConfigClauseList, .ifConfigClause, .ifConfigDecl, .ifExpr,
+      .implementsAttributeArguments, .implicitlyUnwrappedOptionalType, .importDecl,
+      .importPathComponentList, .importPathComponent, .inOutExpr, .inheritanceClause,
+      .inheritedTypeList, .inheritedType, .initializerClause, .initializerDecl, .isExpr,
+      .isTypePattern, .keyPathComponentList, .keyPathComponent, .keyPathExpr,
+      .keyPathOptionalComponent, .keyPathPropertyComponent, .keyPathSubscriptComponent,
+      .labeledExprList, .labeledExpr, .labeledSpecializeArgument, .labeledStmt, .layoutRequirement,
+      .macroDecl, .macroExpansionDecl, .macroExpansionExpr, .matchingPatternCondition,
+      .memberAccessExpr, .memberBlockItemList, .memberBlockItem, .memberBlock, .memberType,
+      .metatypeType, .missingDecl, .missingExpr, .missingPattern, .missingStmt, .missing,
+      .missingType, .multipleTrailingClosureElementList, .multipleTrailingClosureElement,
+      .namedOpaqueReturnType, .nilLiteralExpr, .objCSelectorPieceList, .objCSelectorPiece,
+      .operatorDecl, .operatorPrecedenceAndTypes,
+      .optionalBindingCondition, .optionalChainingExpr, .optionalType,
+      .originallyDefinedInAttributeArguments, .packElementExpr, .packElementType,
+      .packExpansionExpr, .packExpansionType, .patternBindingList, .patternBinding, .patternExpr,
+      .platformVersionItemList, .platformVersionItem, .platformVersion, .postfixIfConfigExpr,
+      .postfixOperatorExpr, .poundSourceLocationArguments, .poundSourceLocation,
+      .precedenceGroupAssignment, .precedenceGroupAssociativity, .precedenceGroupAttributeList,
+      .precedenceGroupDecl, .precedenceGroupNameList, .precedenceGroupName,
+      .precedenceGroupRelation, .primaryAssociatedTypeClause, .primaryAssociatedTypeList,
+      .primaryAssociatedType, .protocolDecl, .regexLiteralExpr, .repeatStmt, .returnClause,
+      .returnStmt, .sameTypeRequirement, .someOrAnyType, .sourceFile,
+      .specializeAttributeArgumentList, .specializeAvailabilityArgument,
+      .specializeTargetFunctionArgument, .stringSegment, .structDecl, .subscriptCallExpr,
+      .subscriptDecl, .superExpr, .suppressedType, .switchCaseItemList, .switchCaseItem,
+      .switchCaseLabel, .switchCaseList, .switchCase, .switchDefaultLabel, .switchExpr,
+      .ternaryExpr, .throwStmt, .tryExpr, .tuplePatternElementList, .tuplePatternElement,
+      .tuplePattern, .tupleTypeElementList, .tupleTypeElement, .tupleType, .typeAliasDecl,
+      .typeAnnotation, .typeEffectSpecifiers, .typeExpr, .typeInitializerClause,
+      .unexpectedNodes, .unresolvedAsExpr, .unresolvedIsExpr, .unresolvedTernaryExpr,
+      .valueBindingPattern, .variableDecl, .versionComponentList, .versionComponent, .versionTuple,
+      .whereClause, .whileStmt, .wildcardPattern, .yieldStmt, .yieldedExpressionList,
+      .yieldedExpression, .yieldedExpressionsClause:
       return nil
     }
   }
