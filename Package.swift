@@ -1,7 +1,6 @@
 // swift-tools-version: 5.9
 
 import CompilerPluginSupport
-import Foundation
 import PackageDescription
 
 let package = Package(
@@ -30,7 +29,7 @@ let package = Package(
     .conditionalPackage(
       url: "https://github.com/swiftlang/swift-syntax",
       envVar: "SWIFT_SYNTAX_VERSION",
-      default: "509.0.0..<602.0.0"
+      default: "509.0.0..<603.0.0"
     ),
   ],
   targets: [
@@ -96,7 +95,7 @@ extension Package.Dependency {
     envVar: String,
     default versionExpression: String
   ) -> Package.Dependency {
-    let versionRangeString = ProcessInfo.processInfo.environment[envVar] ?? versionExpression
+    let versionRangeString = Context.environment[envVar] ?? versionExpression
     let (lower, op, upper) = parseVersionExpression(from: versionRangeString)
     if op == "..<" {
       return .package(url: url, lower..<upper)

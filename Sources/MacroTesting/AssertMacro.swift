@@ -596,6 +596,13 @@ extension FixIt.Change {
           replacement: replacingChildData.newChild.description
         )
     #endif
+    #if canImport(SwiftSyntax602)
+      case .replaceText(let range, let with, _):
+      return SourceEdit(
+        range: range,
+        replacement: with
+      )
+    #endif
     }
   }
 }

@@ -1,6 +1,6 @@
 import SwiftDiagnostics
 import SwiftSyntax
-import SwiftSyntaxMacroExpansion
+import SwiftSyntaxMacros
 
 func deprecationDiagnostics(
   node: AttributeSyntax,
@@ -28,20 +28,19 @@ private func diagnoseDotEscaping<D: DeclGroupSyntax>(_ decl: D) -> [Diagnostic] 
     )
     guard let dotEscapingIndex else { return nil }
 
+    var newConfiguration = configuration
+    newConfiguration.remove(at: dotEscapingIndex)
+
     let newIndex =
-      configuration.firstIndex(where: { $0.label?.text == "label" })
-      .map { configuration.index(before: $0) }
-      ?? configuration.endIndex
+      newConfiguration.firstIndex(where: { $0.label?.text == "label" })
+      ?? newConfiguration.endIndex
 
     let newEscaping = LabeledExprSyntax(
       label: .identifier("escaping"),
       colon: .colonToken(trailingTrivia: .space),
       expression: BooleanLiteralExprSyntax(booleanLiteral: true),
-      trailingComma: newIndex != configuration.endIndex ? .commaToken(trailingTrivia: .space) : nil
+      trailingComma: newIndex != newConfiguration.endIndex ? .commaToken(trailingTrivia: .space) : nil
     )
-
-    var newConfiguration = configuration
-    newConfiguration.remove(at: dotEscapingIndex)
     newConfiguration.insert(newEscaping, at: newIndex)
 
     return Diagnostic(
